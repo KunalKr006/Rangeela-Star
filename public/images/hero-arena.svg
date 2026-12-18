@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="55%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="76%" cy="24%" r="55%">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#eab308" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#111827" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="leftGlow" cx="16%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.22" />
+      <stop offset="60%" stop-color="#facc15" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#111827" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="turf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#111827" stop-opacity="0.92" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="720" fill="url(#sky)" />
+  <rect width="1440" height="720" fill="url(#sunGlow)" />
+  <rect width="1440" height="720" fill="url(#leftGlow)" />
+
+  <!-- Stadium floodlight beams -->
+  <polygon points="180,60 460,520 -40,520" fill="#fef9c3" fill-opacity="0.045" />
+  <polygon points="1220,70 1480,540 900,540" fill="#facc15" fill-opacity="0.06" />
+
+  <!-- Floodlight towers -->
+  <g fill="#facc15" fill-opacity="0.8">
+    <rect x="148" y="42" width="64" height="16" rx="6" />
+    <rect x="1188" y="52" width="64" height="16" rx="6" />
+  </g>
+  <g stroke="#475569" stroke-width="2" stroke-opacity="0.35" fill="none">
+    <path d="M180 58 L180 430" />
+    <path d="M1220 68 L1220 430" />
+  </g>
+
+  <!-- Stadium horizon & field lines -->
+  <path d="M0 470 Q720 400 1440 470 L1440 720 L0 720 Z" fill="url(#turf)" />
+  <g stroke="#facc15" stroke-opacity="0.16" stroke-width="2" fill="none">
+    <ellipse cx="720" cy="590" rx="480" ry="120" />
+    <line x1="720" y1="450" x2="720" y2="720" />
+    <circle cx="720" cy="590" r="64" />
+  </g>
+
+  <!-- Subtle geometric motion arcs -->
+  <g stroke="#fef9c3" stroke-opacity="0.09" stroke-width="1.5" fill="none">
+    <path d="M-80 260 Q480 120 1520 300" />
+    <path d="M-80 310 Q540 190 1520 350" />
+  </g>
+</svg>
