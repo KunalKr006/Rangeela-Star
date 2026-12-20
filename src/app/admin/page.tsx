@@ -10,7 +10,8 @@ import { getAdminDashboardData } from "@/lib/admin-data"
 export const metadata: Metadata = {
   title: "Admin Portal",
   description:
-    "Private admin dashboard for tournament governance, match scoring, moderation, R2 cleanup, and role assignments.",
+    "Private admin dashboard for tournament governance, match scoring, R2 cleanup, and user management.",
+  robots: { index: false, follow: false },
 }
 
 async function ProtectedAdminLoader() {

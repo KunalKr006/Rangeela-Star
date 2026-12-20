@@ -46,8 +46,7 @@ export function TournamentsDirectory({
 }) {
   const { profile } = useAuth()
   const { t } = useLanguage()
-  const isOrganizerOrAdmin =
-    profile?.role === "organizer" || profile?.role === "admin"
+  const isOrganizerOrAdmin = profile?.role === "admin"
 
   const [activeTab, setActiveTab] = useState<TournamentStatus>("upcoming")
   const [searchQuery, setSearchQuery] = useState("")

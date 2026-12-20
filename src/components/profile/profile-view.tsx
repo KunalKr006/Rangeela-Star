@@ -9,14 +9,12 @@ import {
   CheckCircle2,
   Edit3,
   Film,
-  Heart,
   Image as ImageIcon,
   KeyRound,
   Loader2,
   Lock,
   LogOut,
   MapPin,
-  MessageCircle,
   MessageSquareText,
   Shield,
 } from "lucide-react"
@@ -45,13 +43,7 @@ import { formatShortDate, type HomePostItem } from "@/lib/home-types"
 import type { ProfilePagePayload } from "@/lib/profile-types"
 import { getDisplayInitials, getDisplayName } from "@/lib/user-display"
 
-const PROFILE_TABS = [
-  "posts",
-  "photos",
-  "videos",
-  "likes",
-  "activity",
-] as const
+const PROFILE_TABS = ["posts", "photos", "videos"] as const
 
 export function ProfileView({ data }: { data: ProfilePagePayload }) {
   const router = useRouter()
@@ -387,7 +379,7 @@ export function ProfileView({ data }: { data: ProfilePagePayload }) {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 pt-2 sm:grid-cols-4">
+              <div className="grid grid-cols-3 gap-2.5 pt-2">
                 <div className="rounded-xl border border-border bg-surface px-3 py-2 text-center">
                   <p className="text-lg font-extrabold text-foreground">
                     {data.posts.length}
@@ -405,12 +397,6 @@ export function ProfileView({ data }: { data: ProfilePagePayload }) {
                     {data.videos.length}
                   </p>
                   <p className="text-[11px] text-muted-foreground">{t.profile.statVideos}</p>
-                </div>
-                <div className="rounded-xl border border-primary/40 bg-highlight/60 px-3 py-2 text-center">
-                  <p className="text-lg font-extrabold text-foreground">
-                    {data.likedPosts.length}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">{t.profile.statLiked}</p>
                 </div>
               </div>
             </div>
@@ -441,20 +427,6 @@ export function ProfileView({ data }: { data: ProfilePagePayload }) {
           >
             <Film className="size-3.5" />
             {t.profile.tabVideos} ({data.videos.length})
-          </TabsTrigger>
-          <TabsTrigger
-            value="likes"
-            className="gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold data-active:bg-primary data-active:text-primary-foreground"
-          >
-            <Heart className="size-3.5" />
-            {t.profile.tabLikes} ({data.likedPosts.length})
-          </TabsTrigger>
-          <TabsTrigger
-            value="activity"
-            className="gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold data-active:bg-primary data-active:text-primary-foreground"
-          >
-            <MessageCircle className="size-3.5" />
-            {t.profile.tabActivity} ({data.commentActivity.length})
           </TabsTrigger>
         </TabsList>
 
@@ -548,52 +520,6 @@ export function ProfileView({ data }: { data: ProfilePagePayload }) {
             <Card className="border-dashed border-border bg-surface p-8 text-center">
               <p className="text-sm font-bold text-foreground">
                 {t.profile.noVideosYet}
-              </p>
-            </Card>
-          )}
-        </TabsContent>
-
-        <TabsContent value="likes" className="space-y-4">
-          {data.likedPosts.length > 0 ? (
-            data.likedPosts.map((post, index) => (
-              <PostCard key={post.id} post={post} index={index} />
-            ))
-          ) : (
-            <Card className="border-dashed border-border bg-surface p-8 text-center">
-              <p className="text-sm font-bold text-foreground">
-                {t.profile.noLikesYet}
-              </p>
-            </Card>
-          )}
-        </TabsContent>
-
-        <TabsContent value="activity">
-          {data.commentActivity.length > 0 ? (
-            <Card className="divide-y divide-border overflow-hidden border-border bg-white py-0 shadow-xs">
-              {data.commentActivity.map((item) => (
-                <div key={item.id} className="space-y-1.5 p-4">
-                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span>
-                      {t.profile.commentedOn}{" "}
-                      <strong className="text-foreground">
-                        {item.postAuthorName}
-                      </strong>
-                    </span>
-                    <span>{formatShortDate(item.createdAt)}</span>
-                  </div>
-                  <p className="rounded-xl bg-highlight/60 px-3 py-2 text-sm font-medium text-foreground">
-                    &ldquo;{item.content}&rdquo;
-                  </p>
-                  <p className="line-clamp-1 text-xs text-muted-foreground">
-                    Post: {item.postExcerpt}
-                  </p>
-                </div>
-              ))}
-            </Card>
-          ) : (
-            <Card className="border-dashed border-border bg-surface p-8 text-center">
-              <p className="text-sm font-bold text-foreground">
-                {t.profile.noActivityYet}
               </p>
             </Card>
           )}

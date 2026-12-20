@@ -3,7 +3,7 @@
 import { useLayoutEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LogIn, LogOut, Menu, Search, Shield, Sparkles, UserPlus } from "lucide-react"
+import { LogOut, Menu, Search, Shield, Sparkles } from "lucide-react"
 import {
   Sheet,
   SheetContent,
@@ -31,8 +31,12 @@ interface MobileNavDrawerProps {
 
 export function MobileNavDrawer({ onOpenSearch }: MobileNavDrawerProps) {
   const pathname = usePathname()
-  const { user, profile, openAuthModal, openLogoutDialog } = useAuth()
+  const { user, profile, openLogoutDialog } = useAuth()
   const { t } = useLanguage()
+  const isAdmin = Boolean(user && profile?.role === "admin")
+  const visibleNavItems = isAdmin
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.href !== "/profile")
   const [open, setOpen] = useState(false)
 
   const getNavLabel = (href: string, fallback: string) => {
@@ -108,7 +112,7 @@ export function MobileNavDrawer({ onOpenSearch }: MobileNavDrawerProps) {
               <LanguageToggle />
             </div>
 
-            {user ? (
+            {isAdmin && user && (
               <div className="rounded-2xl border border-primary/40 bg-highlight/70 p-3.5">
                 <div className="flex items-center gap-3">
                   <Avatar size="lg" className="ring-2 ring-primary">
@@ -125,46 +129,13 @@ export function MobileNavDrawer({ onOpenSearch }: MobileNavDrawerProps) {
                         {displayName}
                       </p>
                       <Badge variant="award" className="px-1.5 text-[10px] capitalize">
-                        {t.roles[profile?.role ?? "user"]}
+                        {t.roles[profile?.role ?? "admin"]}
                       </Badge>
                     </div>
                     <p className="truncate text-xs text-muted-foreground">
                       {profile?.username ? `@${profile.username}` : user.email}
                     </p>
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2.5 rounded-2xl border border-border bg-surface p-3.5">
-                <p className="text-xs font-semibold text-foreground">
-                  {t.nav.drawerSignInHint}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="gap-1.5 bg-white"
-                    onClick={() => {
-                      setOpen(false)
-                      openAuthModal("login", "/profile")
-                    }}
-                  >
-                    <LogIn className="size-3.5" />
-                    {t.nav.signIn}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="gap-1.5"
-                    onClick={() => {
-                      setOpen(false)
-                      openAuthModal("register", "/profile")
-                    }}
-                  >
-                    <UserPlus className="size-3.5" />
-                    {t.nav.register}
-                  </Button>
                 </div>
               </div>
             )}
@@ -186,7 +157,7 @@ export function MobileNavDrawer({ onOpenSearch }: MobileNavDrawerProps) {
               <p className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 {t.nav.explorePlatform}
               </p>
-              {NAV_ITEMS.map((item) => {
+              {visibleNavItems.map((item) => {
                 const active = isRouteActive(item.href)
                 return (
                   <Link

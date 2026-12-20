@@ -195,6 +195,12 @@ export interface TranslationDictionary {
     missingEnvDesc: string
     callbackErrorTitle: string
     callbackErrorDesc: string
+    adminBadge: string
+    adminOnlyErrorTitle: string
+    adminOnlyErrorDesc: string
+    signupDisabledTitle: string
+    signupDisabledDesc: string
+    signupDisabledNote: string
   }
   tournaments: {
     badge: string

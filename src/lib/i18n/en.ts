@@ -26,7 +26,7 @@ export const EN_DICT: TranslationDictionary = {
     allCaughtUp: "All caught up",
     markRead: "Mark read",
     allMarkedRead: "All notifications marked as read",
-    signIn: "Sign In",
+    signIn: "Admin Login",
     join: "Join",
     register: "Register",
     adminPortal: "Admin Portal",
@@ -34,7 +34,7 @@ export const EN_DICT: TranslationDictionary = {
     signOut: "Sign Out",
     explorePlatform: "Explore Platform",
     joinTournament: "Join a Tournament",
-    drawerSignInHint: "Sign in to compete & share highlights",
+    drawerSignInHint: "Restricted to Rangeela Star admins only",
     switchLanguage: "हिंदी",
   },
   roles: {
@@ -139,7 +139,7 @@ export const EN_DICT: TranslationDictionary = {
     photos: "Photos",
     videos: "Videos",
     noPostsTitle: "No posts yet",
-    noPostsSubtitle: "Be the first player to post a match update here.",
+    noPostsSubtitle: "Official Rangeela Star updates will appear here soon.",
     noComments: "No comments yet. Start the matchday conversation!",
     writeComment: "Write a comment...",
     signInToComment: "Sign in to write a comment...",
@@ -169,25 +169,25 @@ export const EN_DICT: TranslationDictionary = {
     attachVideo: "Attach Match Video",
   },
   auth: {
-    modalTitle: "Rangeela Star Account",
+    modalTitle: "Admin Sign In",
     modalDesc:
-      "Sign in or register to join tournaments, post match highlights, and manage your athlete profile.",
-    signInTab: "Sign In",
+      "Sign in with an authorized Rangeela Star admin account to manage posts, matches, and tournaments.",
+    signInTab: "Admin Login",
     registerTab: "Register",
-    loginHeading: "Sign in to Rangeela Star",
+    loginHeading: "Admin Sign In",
     loginSubheading:
-      "Access your athlete profile, community feed, and tournament tools.",
-    registerHeading: "Create Your Athlete Account",
+      "Access is restricted to Rangeela Star administrators only.",
+    registerHeading: "Admin Access Only",
     registerSubheading:
-      "Register for local sports tournaments, share highlights, and track matchday achievements.",
-    joinCommunityBadge: "Join the Community",
-    authRequiredTitle: "Authentication required",
-    emailLabel: "Email Address",
+      "Public signup is disabled. New admin accounts are created in Supabase Dashboard.",
+    joinCommunityBadge: "Admin Access Only",
+    authRequiredTitle: "Admin authentication required",
+    emailLabel: "Admin Email",
     passwordLabel: "Password",
     fullNameLabel: "Full Name",
     usernameLabel: "Username",
-    signInBtn: "Sign In",
-    signingInBtn: "Signing in...",
+    signInBtn: "Sign In as Admin",
+    signingInBtn: "Verifying admin...",
     createAccountBtn: "Create Account",
     creatingAccountBtn: "Creating account...",
     newHere: "New to Rangeela Star?",
@@ -196,23 +196,32 @@ export const EN_DICT: TranslationDictionary = {
     verifyEmailTitle: "Verify your email",
     verifyEmailDesc:
       "Open the confirmation link sent to your email to activate your Rangeela Star profile.",
-    backToSignIn: "Back to Sign In",
+    backToSignIn: "Back to Admin Login",
     logoutTitle: "Sign out of Rangeela Star?",
     logoutDesc:
-      "You can sign back in anytime to access your profile and team actions.",
+      "You can sign back in anytime with your admin account.",
     signingOut: "Signing out...",
     missingEnvTitle: "Supabase environment variables missing",
     missingEnvDesc:
       "Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local to enable live authentication.",
     callbackErrorTitle: "Verification link expired or invalid",
     callbackErrorDesc: "Request a fresh sign-in or confirmation link below.",
+    adminBadge: "Admin Only",
+    adminOnlyErrorTitle: "Access denied",
+    adminOnlyErrorDesc:
+      "Only authorized admin accounts can sign in to Rangeela Star.",
+    signupDisabledTitle: "Public signup is disabled",
+    signupDisabledDesc:
+      "Only admins can log in or publish content. Admin accounts are created and assigned in the Supabase Dashboard.",
+    signupDisabledNote:
+      "Public signup is disabled. Admin accounts are managed in Supabase.",
   },
   tournaments: {
     badge: "Tournaments & Fixtures",
     heading: "Rangeela Star Tournaments",
     intro:
       "Browse upcoming, ongoing, and completed community tournaments, filter by venue or date, follow live fixtures, and inspect verified match results.",
-    organizerControls: "Organizer Controls",
+    organizerControls: "Admin Controls",
     organizerHint:
       "Schedule upcoming fixtures, update venues, or publish live scores.",
     postUpcomingMatch: "Post Upcoming Match",
@@ -315,7 +324,7 @@ export const EN_DICT: TranslationDictionary = {
     announcementBodyPlaceholder: "Write kickoff time, venue, or schedule details...",
   },
   match: {
-    organizerPanelTitle: "Organizer Edit & Update Controls",
+    organizerPanelTitle: "Admin Edit & Update Controls",
     organizerPanelHint:
       "Manage match details, live scoreline, events, announcements, and R2 media.",
     sampleHint:

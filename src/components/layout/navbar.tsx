@@ -6,14 +6,12 @@ import { usePathname, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import {
   ChevronDown,
-  LogIn,
   LogOut,
   Search,
   Shield,
   Sparkles,
   Trophy,
   User,
-  UserPlus,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -41,8 +39,12 @@ import { cn } from "cn"
 export function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
-  const { user, profile, openAuthModal, openLogoutDialog } = useAuth()
+  const { user, profile, openLogoutDialog } = useAuth()
   const { t } = useLanguage()
+  const isAdmin = Boolean(user && profile?.role === "admin")
+  const visibleNavItems = isAdmin
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.href !== "/profile")
 
   const getNavLabel = (href: string, fallback: string) => {
     switch (href) {
@@ -92,7 +94,39 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-border bg-white/95 backdrop-blur-md">
-        <div className="h-1 w-full bg-primary" aria-hidden="true" />
+        {isAdmin ? (
+          <div className="w-full bg-foreground text-white">
+            <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-2 px-3 text-[11px] font-semibold sm:px-6 lg:px-8">
+              <span className="inline-flex items-center gap-1.5 text-primary">
+                <Shield className="size-3.5" />
+                <span>Admin Control Mode</span>
+              </span>
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/"
+                  className="text-gray-200 transition-colors hover:text-primary"
+                >
+                  Public Site
+                </Link>
+                <Link
+                  href="/admin"
+                  className="text-primary transition-colors hover:underline"
+                >
+                  {t.nav.adminPortal}
+                </Link>
+                <button
+                  type="button"
+                  onClick={openLogoutDialog}
+                  className="cursor-pointer text-gray-200 transition-colors hover:text-white"
+                >
+                  {t.nav.signOut}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="h-1 w-full bg-primary" aria-hidden="true" />
+        )}
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <MobileNavDrawer onOpenSearch={() => setSearchOpen(true)} />
@@ -103,7 +137,7 @@ export function Navbar() {
             aria-label="Primary Navigation"
             className="hidden items-center gap-1 rounded-full border border-border bg-surface p-1 md:flex"
           >
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const active = isRouteActive(item.href)
               return (
                 <Link
@@ -163,7 +197,7 @@ export function Navbar() {
               <Search className="size-4" />
             </Button>
 
-            {user ? (
+            {isAdmin && user && (
               <DropdownMenu open={profileOpen} onOpenChange={setProfileOpen}>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -197,7 +231,7 @@ export function Navbar() {
                         {displayName}
                       </p>
                       <Badge variant="award" className="px-1.5 text-[10px] capitalize">
-                        {t.roles[profile?.role ?? "user"]}
+                        {t.roles[profile?.role ?? "admin"]}
                       </Badge>
                     </div>
                     <p className="truncate text-xs font-normal text-muted-foreground">
@@ -226,18 +260,16 @@ export function Navbar() {
                       <Trophy className="size-4" />
                       {t.nav.tournaments}
                     </DropdownMenuItem>
-                    {profile?.role === "admin" && (
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          setProfileOpen(false)
-                          router.push("/admin")
-                        }}
-                        className="cursor-pointer rounded-lg py-2 focus:bg-highlight"
-                      >
-                        <Shield className="size-4 text-status-award" />
-                        {t.nav.adminPortal}
-                      </DropdownMenuItem>
-                    )}
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setProfileOpen(false)
+                        router.push("/admin")
+                      }}
+                      className="cursor-pointer rounded-lg py-2 focus:bg-highlight"
+                    >
+                      <Shield className="size-4 text-status-award" />
+                      {t.nav.adminPortal}
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => {
                         setProfileOpen(false)
@@ -263,29 +295,6 @@ export function Navbar() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openAuthModal("login", "/profile")}
-                  aria-label={t.nav.signIn}
-                  className="h-9 gap-1.5 rounded-full bg-white px-2.5 text-xs font-semibold hover:border-primary-hover hover:bg-highlight sm:px-3"
-                >
-                  <LogIn className="size-3.5" />
-                  <span className="hidden sm:inline">{t.nav.signIn}</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => openAuthModal("register", "/profile")}
-                  className="hidden h-9 gap-1.5 rounded-full px-3.5 text-xs sm:inline-flex"
-                >
-                  <UserPlus className="size-3.5" />
-                  {t.nav.join}
-                </Button>
-              </div>
             )}
           </div>
         </div>

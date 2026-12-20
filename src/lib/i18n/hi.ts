@@ -26,7 +26,7 @@ export const HI_DICT: TranslationDictionary = {
     allCaughtUp: "सभी सूचनाएँ पढ़ी जा चुकी हैं",
     markRead: "पढ़ा चिह्नित करें",
     allMarkedRead: "सभी सूचनाएँ पढ़ी गई चिह्नित हो गईं",
-    signIn: "लॉग इन",
+    signIn: "एडमिन लॉग इन",
     join: "जुड़ें",
     register: "रजिस्टर करें",
     adminPortal: "एडमिन पोर्टल",
@@ -34,7 +34,7 @@ export const HI_DICT: TranslationDictionary = {
     signOut: "लॉग आउट",
     explorePlatform: "प्लेटफ़ॉर्म देखें",
     joinTournament: "टूर्नामेंट में जुड़ें",
-    drawerSignInHint: "खेलने और हाइलाइट्स साझा करने के लिए लॉग इन करें",
+    drawerSignInHint: "केवल रंगीला स्टार एडमिन के लिए सीमित",
     switchLanguage: "EN",
   },
   roles: {
@@ -137,7 +137,7 @@ export const HI_DICT: TranslationDictionary = {
     photos: "फ़ोटो",
     videos: "वीडियो",
     noPostsTitle: "अभी कोई पोस्ट नहीं है",
-    noPostsSubtitle: "मैच अपडेट साझा करने वाले पहले खिलाड़ी बनें।",
+    noPostsSubtitle: "रंगीला स्टार के आधिकारिक अपडेट जल्द ही यहाँ दिखेंगे।",
     noComments: "अभी कोई टिप्पणी नहीं है। चर्चा शुरू करें!",
     writeComment: "टिप्पणी लिखें...",
     signInToComment: "टिप्पणी करने के लिए लॉग इन करें...",
@@ -167,25 +167,25 @@ export const HI_DICT: TranslationDictionary = {
     attachVideo: "मैच वीडियो जोड़ें",
   },
   auth: {
-    modalTitle: "रंगीला स्टार खाता",
+    modalTitle: "एडमिन लॉग इन",
     modalDesc:
-      "टूर्नामेंट में जुड़ने, हाइलाइट्स पोस्ट करने और प्रोफ़ाइल प्रबंधित करने के लिए लॉग इन या रजिस्टर करें।",
-    signInTab: "लॉग इन",
+      "पोस्ट, मैच और टूर्नामेंट प्रबंधित करने के लिए अधिकृत एडमिन खाते से लॉग इन करें।",
+    signInTab: "एडमिन लॉग इन",
     registerTab: "रजिस्टर करें",
-    loginHeading: "रंगीला स्टार में लॉग इन करें",
+    loginHeading: "एडमिन लॉग इन",
     loginSubheading:
-      "अपनी खिलाड़ी प्रोफ़ाइल, कम्युनिटी फ़ीड और टूर्नामेंट टूल्स खोलें।",
-    registerHeading: "अपना खिलाड़ी खाता बनाएँ",
+      "प्रवेश केवल रंगीला स्टार एडमिनिस्ट्रेटर के लिए सीमित है।",
+    registerHeading: "केवल एडमिन प्रवेश",
     registerSubheading:
-      "स्थानीय टूर्नामेंट में जुड़ें, हाइलाइट्स साझा करें और उपलब्धियाँ ट्रैक करें।",
-    joinCommunityBadge: "समुदाय से जुड़ें",
-    authRequiredTitle: "लॉग इन आवश्यक है",
-    emailLabel: "ईमेल पता",
+      "पब्लिक साइनअप बंद है। नए एडमिन खाते Supabase डैशबोर्ड से बनाए जाते हैं।",
+    joinCommunityBadge: "केवल एडमिन",
+    authRequiredTitle: "एडमिन लॉग इन आवश्यक है",
+    emailLabel: "एडमिन ईमेल",
     passwordLabel: "पासवर्ड",
     fullNameLabel: "पूरा नाम",
     usernameLabel: "यूज़रनेम",
-    signInBtn: "लॉग इन करें",
-    signingInBtn: "लॉग इन हो रहा है...",
+    signInBtn: "एडमिन लॉग इन करें",
+    signingInBtn: "एडमिन सत्यापन जारी...",
     createAccountBtn: "खाता बनाएँ",
     creatingAccountBtn: "खाता बन रहा है...",
     newHere: "रंगीला स्टार पर नए हैं?",
@@ -194,23 +194,32 @@ export const HI_DICT: TranslationDictionary = {
     verifyEmailTitle: "अपना ईमेल सत्यापित करें",
     verifyEmailDesc:
       "अपना रंगीला स्टार प्रोफ़ाइल सक्रिय करने के लिए ईमेल पर भेजे गए लिंक को खोलें।",
-    backToSignIn: "लॉग इन पर लौटें",
+    backToSignIn: "एडमिन लॉग इन पर लौटें",
     logoutTitle: "रंगीला स्टार से लॉग आउट करें?",
     logoutDesc:
-      "अपनी प्रोफ़ाइल और टीम कार्यों के लिए आप कभी भी दोबारा लॉग इन कर सकते हैं।",
+      "आप अपने एडमिन खाते से कभी भी दोबारा लॉग इन कर सकते हैं।",
     signingOut: "लॉग आउट हो रहा है...",
     missingEnvTitle: "Supabase एनवायरनमेंट वेरिएबल गायब हैं",
     missingEnvDesc:
       "लाइव ऑथेंटिकेशन चालू करने के लिए .env.local में NEXT_PUBLIC_SUPABASE_URL और NEXT_PUBLIC_SUPABASE_ANON_KEY जोड़ें।",
     callbackErrorTitle: "सत्यापन लिंक अमान्य या समाप्त हो गया",
     callbackErrorDesc: "कृपया नीचे नया लॉग इन या पुष्टि लिंक प्राप्त करें।",
+    adminBadge: "केवल एडमिन",
+    adminOnlyErrorTitle: "प्रवेश अस्वीकृत",
+    adminOnlyErrorDesc:
+      "केवल अधिकृत एडमिन खाते ही रंगीला स्टार में लॉग इन कर सकते हैं।",
+    signupDisabledTitle: "पब्लिक साइनअप बंद है",
+    signupDisabledDesc:
+      "केवल एडमिन ही लॉग इन या पोस्ट कर सकते हैं। एडमिन खाते Supabase डैशबोर्ड से बनाए जाते हैं।",
+    signupDisabledNote:
+      "पब्लिक साइनअप बंद है। एडमिन खाते Supabase में प्रबंधित होते हैं।",
   },
   tournaments: {
     badge: "टूर्नामेंट और मैच कार्यक्रम",
     heading: "रंगीला स्टार टूर्नामेंट",
     intro:
       "आगामी, जारी और पूर्ण हो चुके टूर्नामेंट देखें, मैदान या तारीख से फ़िल्टर करें, लाइव मैच फ़ॉलो करें और परिणाम जाँचें।",
-    organizerControls: "आयोजक नियंत्रण",
+    organizerControls: "एडमिन नियंत्रण",
     organizerHint: "आगामी मैच जोड़ें, मैदान बदलें या लाइव स्कोर प्रकाशित करें।",
     postUpcomingMatch: "आगामी मैच पोस्ट करें",
     editMatchDetails: "मैच विवरण संपादित करें",
@@ -312,7 +321,7 @@ export const HI_DICT: TranslationDictionary = {
     announcementBodyPlaceholder: "समय, मैदान या शेड्यूल की जानकारी लिखें...",
   },
   match: {
-    organizerPanelTitle: "आयोजक संपादन और अपडेट नियंत्रण",
+    organizerPanelTitle: "एडमिन संपादन और अपडेट नियंत्रण",
     organizerPanelHint:
       "मैच विवरण, लाइव स्कोर, घटनाएँ, घोषणाएँ और R2 मीडिया प्रबंधित करें।",
     sampleHint:

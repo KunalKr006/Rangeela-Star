@@ -55,8 +55,7 @@ export function MatchDetailView({ data }: { data: MatchDetailPagePayload }) {
   const router = useRouter()
   const { user, profile } = useAuth()
   const { t } = useLanguage()
-  const isOrganizerOrAdmin =
-    profile?.role === "organizer" || profile?.role === "admin"
+  const isOrganizerOrAdmin = profile?.role === "admin"
 
   const { teams } = data
   const [match, setMatch] = useState(data.match)

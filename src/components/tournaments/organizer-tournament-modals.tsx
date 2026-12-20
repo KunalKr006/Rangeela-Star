@@ -40,8 +40,7 @@ export function CreateTournamentModal({
   const router = useRouter()
   const { user, profile } = useAuth()
   const { t } = useLanguage()
-  const isOrganizerOrAdmin =
-    profile?.role === "organizer" || profile?.role === "admin"
+  const isOrganizerOrAdmin = profile?.role === "admin"
 
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
@@ -264,8 +263,7 @@ export function AddTeamModal({
   const router = useRouter()
   const { profile } = useAuth()
   const { t } = useLanguage()
-  const isOrganizerOrAdmin =
-    profile?.role === "organizer" || profile?.role === "admin"
+  const isOrganizerOrAdmin = profile?.role === "admin"
 
   const realTournaments = tournaments.filter((item) => !item.isSample)
   const [tournamentId, setTournamentId] = useState(
@@ -438,8 +436,7 @@ export function PostAnnouncementModal({
   const router = useRouter()
   const { profile } = useAuth()
   const { t } = useLanguage()
-  const isOrganizerOrAdmin =
-    profile?.role === "organizer" || profile?.role === "admin"
+  const isOrganizerOrAdmin = profile?.role === "admin"
 
   const realTournaments = tournaments.filter((item) => !item.isSample)
   const [title, setTitle] = useState("")

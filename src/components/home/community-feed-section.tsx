@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import { Flame, Plus } from "lucide-react"
-import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PostCard } from "@/components/home/post-card"
@@ -21,8 +20,9 @@ export function CommunityFeedSection({
   initialPosts: HomePostItem[]
   tournaments: HomeTournamentCardItem[]
 }) {
-  const { user, openAuthModal } = useAuth()
+  const { user, profile } = useAuth()
   const { t } = useLanguage()
+  const isAdmin = Boolean(user && profile?.role === "admin")
   const [posts, setPosts] = useState<HomePostItem[]>(initialPosts)
   const [filter, setFilter] = useState<FeedFilter>("all")
   const [createOpen, setCreateOpen] = useState(false)
@@ -47,15 +47,6 @@ export function CommunityFeedSection({
     }
   }, [posts, filter])
 
-  const handleCreateClick = () => {
-    if (!user) {
-      toast.info(t.home.signInToPost)
-      openAuthModal("login", "/")
-      return
-    }
-    setCreateOpen(true)
-  }
-
   return (
     <section id="community-feed" className="space-y-4">
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -69,16 +60,18 @@ export function CommunityFeedSection({
           </h2>
         </div>
 
-        <motion.div whileTap={{ scale: 0.96 }}>
-          <Button
-            type="button"
-            onClick={handleCreateClick}
-            className="w-full gap-1.5 sm:w-auto"
-          >
-            <Plus className="size-4" />
-            {t.home.createPost}
-          </Button>
-        </motion.div>
+        {isAdmin && (
+          <motion.div whileTap={{ scale: 0.96 }}>
+            <Button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="w-full gap-1.5 sm:w-auto"
+            >
+              <Plus className="size-4" />
+              {t.home.createPost}
+            </Button>
+          </motion.div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -114,24 +107,28 @@ export function CommunityFeedSection({
           <p className="mt-1 text-xs text-muted-foreground">
             {t.home.noPostsSubtitle}
           </p>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleCreateClick}
-            className="mt-3 gap-1.5"
-          >
-            <Plus className="size-3.5" />
-            {t.home.createPost}
-          </Button>
+          {isAdmin && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+              className="mt-3 gap-1.5"
+            >
+              <Plus className="size-3.5" />
+              {t.home.createPost}
+            </Button>
+          )}
         </div>
       )}
 
-      <CreatePostModal
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        tournaments={tournaments}
-        onPostCreated={(newPost) => setPosts((prev) => [newPost, ...prev])}
-      />
+      {isAdmin && (
+        <CreatePostModal
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          tournaments={tournaments}
+          onPostCreated={(newPost) => setPosts((prev) => [newPost, ...prev])}
+        />
+      )}
     </section>
   )
 }

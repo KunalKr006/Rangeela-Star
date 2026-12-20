@@ -6,6 +6,7 @@ import { BrandLogo } from "@/components/shared/brand-logo"
 import { SocialIcon } from "@/components/shared/social-icon"
 import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/components/i18n/language-provider"
+import { useAuth } from "@/components/auth/auth-provider"
 import {
   CONTACT_INFO,
   FOOTER_SPORT_LINKS,
@@ -15,6 +16,11 @@ import {
 
 export function Footer() {
   const { t } = useLanguage()
+  const { user, profile } = useAuth()
+  const isAdmin = Boolean(user && profile?.role === "admin")
+  const visibleNavItems = isAdmin
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.href !== "/profile")
 
   const getNavLabel = (href: string, fallback: string) => {
     switch (href) {
@@ -77,7 +83,7 @@ export function Footer() {
               {t.common.platform}
             </h3>
             <ul className="space-y-2 text-sm">
-              {NAV_ITEMS.map((item) => (
+              {visibleNavItems.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

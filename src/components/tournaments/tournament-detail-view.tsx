@@ -67,8 +67,7 @@ export function TournamentDetailView({
   const router = useRouter()
   const { user, profile } = useAuth()
   const { t } = useLanguage()
-  const isOrganizerOrAdmin =
-    profile?.role === "organizer" || profile?.role === "admin"
+  const isOrganizerOrAdmin = profile?.role === "admin"
 
   const { tournament, teams, events, gallery: initialGallery } = data
 

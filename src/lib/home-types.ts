@@ -27,14 +27,6 @@ export interface HomePostAuthor {
   role: UserRole
 }
 
-export interface HomePostComment {
-  id: string
-  postId: string
-  content: string
-  createdAt: string
-  author: HomePostAuthor
-}
-
 export interface HomePostItem {
   id: string
   content: string
@@ -45,9 +37,6 @@ export interface HomePostItem {
   tournamentId: string | null
   tournamentName: string | null
   author: HomePostAuthor
-  likeCount: number
-  likedByMe: boolean
-  comments: HomePostComment[]
   isSample?: boolean
 }
 

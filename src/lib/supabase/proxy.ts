@@ -65,25 +65,27 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  if (user && isAuthPage) {
-    const profileUrl = request.nextUrl.clone()
-    profileUrl.pathname = "/profile"
-    profileUrl.search = ""
-    return NextResponse.redirect(profileUrl)
-  }
-
-  if (user && matchesPrefix(pathname, ["/admin"])) {
+  if (user) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
       .eq("id", user.id)
       .maybeSingle()
 
-    if (profile?.role !== "admin") {
-      const profileUrl = request.nextUrl.clone()
-      profileUrl.pathname = "/profile"
-      profileUrl.searchParams.set("error", "admin_required")
-      return NextResponse.redirect(profileUrl)
+    const isAdmin = profile?.role === "admin"
+
+    if (isProtected && !isAdmin) {
+      const loginUrl = request.nextUrl.clone()
+      loginUrl.pathname = "/login"
+      loginUrl.searchParams.set("error", "admin_only")
+      return NextResponse.redirect(loginUrl)
+    }
+
+    if (isAuthPage && isAdmin) {
+      const adminUrl = request.nextUrl.clone()
+      adminUrl.pathname = "/admin"
+      adminUrl.search = ""
+      return NextResponse.redirect(adminUrl)
     }
   }
 

@@ -13,7 +13,6 @@ export type {
   HomeMatchResultItem,
   HomePageData,
   HomePostAuthor,
-  HomePostComment,
   HomePostItem,
   HomeTournamentCardItem,
 } from "@/lib/home-types"
@@ -40,13 +39,11 @@ export async function getHomePageData(): Promise<HomePageData> {
   }
 
   const [
-    authRes,
     tournamentsRes,
     postsRes,
     matchesRes,
     announcementsRes,
   ] = await Promise.all([
-    supabase.auth.getUser(),
     supabase
       .from("tournaments")
       .select("*")
@@ -71,8 +68,6 @@ export async function getHomePageData(): Promise<HomePageData> {
       .limit(4),
   ])
 
-  const currentUserId = authRes.data.user?.id ?? null
-
   const dbTournaments = tournamentsRes.data ?? []
   const tournaments: HomeTournamentCardItem[] =
     dbTournaments.length > 0
@@ -94,7 +89,6 @@ export async function getHomePageData(): Promise<HomePageData> {
   let posts: HomePostItem[] = SAMPLE_POSTS
 
   if (dbPosts.length > 0) {
-    const postIds = dbPosts.map((p) => p.id)
     const tournamentIds = Array.from(
       new Set(
         dbPosts
@@ -102,38 +96,22 @@ export async function getHomePageData(): Promise<HomePageData> {
           .filter((id): id is string => Boolean(id))
       )
     )
+    const profileIds = Array.from(new Set(dbPosts.map((p) => p.user_id)))
 
-    const [likesRes, commentsRes, postTournamentsRes] = await Promise.all([
-      supabase.from("post_likes").select("*").in("post_id", postIds),
-      supabase
-        .from("post_comments")
-        .select("*")
-        .in("post_id", postIds)
-        .order("created_at", { ascending: true }),
+    const [postTournamentsRes, profilesRes] = await Promise.all([
       tournamentIds.length > 0
         ? supabase
             .from("tournaments")
             .select("id, name")
             .in("id", tournamentIds)
         : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
-    ])
-
-    const allLikes = likesRes.data ?? []
-    const allComments = commentsRes.data ?? []
-    const profileIds = Array.from(
-      new Set([
-        ...dbPosts.map((p) => p.user_id),
-        ...allComments.map((c) => c.user_id),
-      ])
-    )
-
-    const profilesRes =
       profileIds.length > 0
-        ? await supabase
+        ? supabase
             .from("profiles")
             .select("id, full_name, username, avatar_url, role")
             .in("id", profileIds)
-        : { data: [] }
+        : Promise.resolve({ data: [] }),
+    ])
 
     const profileMap = new Map(
       (profilesRes.data ?? []).map((prof) => [prof.id, prof])
@@ -146,46 +124,27 @@ export async function getHomePageData(): Promise<HomePageData> {
       const prof = profileMap.get(userId)
       return {
         id: userId,
-        fullName: prof?.full_name || prof?.username || "Community Athlete",
+        fullName: prof?.full_name || prof?.username || "Rangeela Star Admin",
         username: prof?.username ?? null,
         avatarUrl: prof?.avatar_url ?? null,
-        role: prof?.role ?? "user",
+        role: prof?.role ?? "admin",
       }
     }
 
-    posts = dbPosts.map((post) => {
-      const likesForPost = allLikes.filter((like) => like.post_id === post.id)
-      const commentsForPost = allComments
-        .filter((comment) => comment.post_id === post.id)
-        .map((comment) => ({
-          id: comment.id,
-          postId: comment.post_id,
-          content: comment.content,
-          createdAt: comment.created_at,
-          author: toAuthor(comment.user_id),
-        }))
-
-      return {
-        id: post.id,
-        content: post.content,
-        mediaUrl: post.media_url,
-        mediaType: post.media_type,
-        isFeatured: post.is_featured,
-        createdAt: post.created_at,
-        tournamentId: post.tournament_id,
-        tournamentName: post.tournament_id
-          ? tournamentNameMap.get(post.tournament_id) ?? null
-          : null,
-        author: toAuthor(post.user_id),
-        likeCount: likesForPost.length,
-        likedByMe: Boolean(
-          currentUserId &&
-            likesForPost.some((like) => like.user_id === currentUserId)
-        ),
-        comments: commentsForPost,
-        isSample: false,
-      }
-    })
+    posts = dbPosts.map((post) => ({
+      id: post.id,
+      content: post.content,
+      mediaUrl: post.media_url,
+      mediaType: post.media_type,
+      isFeatured: post.is_featured,
+      createdAt: post.created_at,
+      tournamentId: post.tournament_id,
+      tournamentName: post.tournament_id
+        ? tournamentNameMap.get(post.tournament_id) ?? null
+        : null,
+      author: toAuthor(post.user_id),
+      isSample: false,
+    }))
   }
 
   const dbMatches = matchesRes.data ?? []

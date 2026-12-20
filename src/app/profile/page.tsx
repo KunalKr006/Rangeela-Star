@@ -5,9 +5,10 @@ import { ProfileHeaderSkeleton } from "@/components/shared/loading-skeletons"
 import { getOwnProfilePageData } from "@/lib/profile-data"
 
 export const metadata: Metadata = {
-  title: "My Profile",
+  title: "Admin Profile",
   description:
-    "Manage your verified athlete profile, media uploads, liked posts, activity, and account settings on Rangeela Star.",
+    "Manage your Rangeela Star admin profile, media uploads, and account settings.",
+  robots: { index: false, follow: false },
 }
 
 async function ProtectedProfileLoader() {

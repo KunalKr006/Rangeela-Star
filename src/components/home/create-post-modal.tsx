@@ -79,8 +79,8 @@ export function CreatePostModal({
     event.preventDefault()
     setErrorMessage(null)
 
-    if (!user) {
-      setErrorMessage("Please sign in to publish a post.")
+    if (!user || profile?.role !== "admin") {
+      setErrorMessage("Only admins can publish posts.")
       return
     }
 
@@ -143,14 +143,11 @@ export function CreatePostModal({
       tournamentName: taggedTournament?.name ?? null,
       author: {
         id: user.id,
-        fullName: getDisplayName(profile?.full_name, user.email, "Athlete"),
+        fullName: getDisplayName(profile?.full_name, user.email, "Admin"),
         username: profile?.username ?? null,
         avatarUrl: profile?.avatar_url ?? null,
-        role: profile?.role ?? "user",
+        role: profile?.role ?? "admin",
       },
-      likeCount: 0,
-      likedByMe: false,
-      comments: [],
       isSample: false,
     })
 

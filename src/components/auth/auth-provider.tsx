@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(configured)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalTab, setAuthModalTab] = useState<AuthModalTab>("login")
-  const [authModalNextPath, setAuthModalNextPath] = useState("/profile")
+  const [authModalNextPath, setAuthModalNextPath] = useState("/admin")
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
 
   useLayoutEffect(() => {
@@ -90,7 +90,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(currentUser)
     if (currentUser) {
       const profileRow = await fetchProfile(currentUser.id)
-      setProfile(profileRow)
+      if (profileRow?.role !== "admin") {
+        await supabase.auth.signOut()
+        setUser(null)
+        setProfile(null)
+      } else {
+        setProfile(profileRow)
+      }
     } else {
       setProfile(null)
     }
@@ -107,10 +113,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     supabase.auth.getUser().then(async ({ data: { user: currentUser } }) => {
       if (!mounted) return
-      setUser(currentUser)
       if (currentUser) {
         const profileRow = await fetchProfile(currentUser.id)
-        if (mounted) setProfile(profileRow)
+        if (!mounted) return
+        if (profileRow?.role !== "admin") {
+          await supabase.auth.signOut()
+          if (mounted) {
+            setUser(null)
+            setProfile(null)
+          }
+        } else {
+          setUser(currentUser)
+          setProfile(profileRow)
+        }
+      } else {
+        setUser(null)
+        setProfile(null)
       }
       if (mounted) setIsLoading(false)
     })
@@ -120,11 +138,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!mounted) return
       const sessionUser = session?.user ?? null
-      setUser(sessionUser)
       if (sessionUser) {
         const profileRow = await fetchProfile(sessionUser.id)
-        if (mounted) setProfile(profileRow)
+        if (!mounted) return
+        if (profileRow?.role !== "admin") {
+          await supabase.auth.signOut()
+          if (mounted) {
+            setUser(null)
+            setProfile(null)
+          }
+        } else {
+          setUser(sessionUser)
+          setProfile(profileRow)
+        }
       } else {
+        setUser(null)
         setProfile(null)
       }
       setIsLoading(false)
@@ -137,7 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [fetchProfile])
 
   const openAuthModal = useCallback(
-    (tab: AuthModalTab = "login", nextPath = "/profile") => {
+    (tab: AuthModalTab = "login", nextPath = "/admin") => {
       setAuthModalTab(tab)
       setAuthModalNextPath(nextPath)
       setAuthModalOpen(true)

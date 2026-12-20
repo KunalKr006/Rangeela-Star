@@ -4,14 +4,11 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   CalendarPlus,
-  CheckCircle2,
   Edit3,
-  Flag,
   Search,
   Sparkles,
   Trash2,
   Trophy,
-  UserCheck,
   Users,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -28,7 +25,7 @@ import {
 import { MatchStatusBadge } from "@/components/tournaments/match-card"
 import { useLanguage } from "@/components/i18n/language-provider"
 import { createClient } from "@/lib/supabase/client"
-import type { AdminPostItem, AdminReportedPostItem } from "@/lib/admin-types"
+import type { AdminPostItem } from "@/lib/admin-types"
 import {
   formatMatchDateTime,
   type MatchRecord,
@@ -298,150 +295,6 @@ export function FeaturedPostsManager({
   )
 }
 
-export function ReportedPostsManager({
-  reports,
-  setReports,
-  onPostDeleted,
-}: {
-  reports: AdminReportedPostItem[]
-  setReports: React.Dispatch<React.SetStateAction<AdminReportedPostItem[]>>
-  onPostDeleted: (postId: string) => void
-}) {
-  const router = useRouter()
-  const { t } = useLanguage()
-
-  const handleKeepPost = async (report: AdminReportedPostItem) => {
-    const supabase = createClient()
-    if (!supabase) return
-
-    const { error } = await supabase
-      .from("reported_posts")
-      .update({ status: "dismissed" })
-      .eq("id", report.id)
-
-    if (error) {
-      toast.error("Moderation failed", { description: error.message })
-      return
-    }
-    setReports((prev) =>
-      prev.map((r) => (r.id === report.id ? { ...r, status: "dismissed" } : r))
-    )
-    toast.success("Post approved & kept live")
-    router.refresh()
-  }
-
-  const handleDeleteFlaggedPost = async (report: AdminReportedPostItem) => {
-    const supabase = createClient()
-    if (!supabase) return
-
-    const { error: repErr } = await supabase
-      .from("reported_posts")
-      .update({ status: "resolved" })
-      .eq("id", report.id)
-
-    if (repErr) {
-      toast.error("Failed to update report", { description: repErr.message })
-      return
-    }
-
-    const { error: delErr } = await supabase
-      .from("posts")
-      .delete()
-      .eq("id", report.postId)
-
-    if (delErr) {
-      toast.error("Report marked resolved, but post delete failed", {
-        description: delErr.message,
-      })
-    } else {
-      onPostDeleted(report.postId)
-      toast.success("Flagged post deleted & report resolved")
-    }
-
-    setReports((prev) =>
-      prev.map((r) => (r.id === report.id ? { ...r, status: "resolved" } : r))
-    )
-    router.refresh()
-  }
-
-  return (
-    <Card className="border-border bg-white shadow-xs">
-      <CardHeader className="border-b border-border bg-surface px-5 py-4">
-        <CardTitle className="flex items-center gap-2 text-base font-extrabold">
-          <Flag className="size-4 text-status-live" />
-          {t.admin.reportsTitle} ({reports.filter((r) => r.status === "pending").length})
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 p-5">
-        {reports.length > 0 ? (
-          reports.map((report) => (
-            <div
-              key={report.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface/60 p-4 sm:flex-row sm:items-center"
-            >
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant={
-                      report.status === "pending"
-                        ? "alert"
-                        : report.status === "resolved"
-                          ? "open"
-                          : "secondary"
-                    }
-                    className="capitalize"
-                  >
-                    {t.status[report.status]}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">
-                    {t.admin.reportedBy}: {report.reporterName}
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-foreground">
-                  {t.admin.reason}: {report.reason}
-                </p>
-                {report.postContent && (
-                  <p className="rounded-lg border border-border bg-white px-3 py-2 text-xs text-muted-foreground">
-                    {report.postAuthorName ? `${report.postAuthorName}: ` : ""}
-                    {report.postContent}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  onClick={() => handleKeepPost(report)}
-                  className="gap-1 bg-white"
-                >
-                  <CheckCircle2 className="size-3.5 text-status-open" />
-                  {t.admin.approveKeep}
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="destructive"
-                  onClick={() => handleDeleteFlaggedPost(report)}
-                  className="gap-1"
-                >
-                  <Trash2 className="size-3.5" />
-                  {t.admin.deletePost}
-                </Button>
-              </div>
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {t.admin.noReports}
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
-
 export function UsersRolesManager({
   profiles,
   setProfiles,
@@ -579,25 +432,6 @@ export function UsersRolesManager({
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-2">
-                        {member.role !== "admin" && (
-                          <Button
-                            type="button"
-                            size="xs"
-                            variant={isOrganizer ? "outline" : "default"}
-                            onClick={() =>
-                              updateUserRole(
-                                member,
-                                isOrganizer ? "user" : "organizer"
-                              )
-                            }
-                            className="gap-1"
-                          >
-                            <UserCheck className="size-3" />
-                            {isOrganizer
-                              ? t.admin.revokeOrganizer
-                              : t.admin.assignOrganizer}
-                          </Button>
-                        )}
                         <select
                           aria-label={`Set role for ${name}`}
                           value={member.role}
@@ -607,7 +441,6 @@ export function UsersRolesManager({
                           className="h-7 rounded-md border border-input bg-white px-2 text-xs font-medium"
                         >
                           <option value="user">{t.roles.user}</option>
-                          <option value="organizer">{t.roles.organizer}</option>
                           <option value="admin">{t.roles.admin}</option>
                         </select>
                       </div>

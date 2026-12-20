@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { motion } from "framer-motion"
 import {
-  Flag,
+  ExternalLink,
   HardDrive,
   Info,
   LayoutDashboard,
@@ -36,7 +37,6 @@ import {
 import {
   FeaturedPostsManager,
   MatchesManager,
-  ReportedPostsManager,
   UsersRolesManager,
 } from "@/components/admin/admin-community-managers"
 import {
@@ -55,7 +55,6 @@ type AdminSectionId =
   | "teams"
   | "announcements"
   | "featured"
-  | "reports"
   | "media"
   | "about"
   | "users"
@@ -72,11 +71,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
   const [matches, setMatches] = useState(data.matches)
   const [announcements, setAnnouncements] = useState(data.announcements)
   const [posts, setPosts] = useState(data.posts)
-  const [reports, setReports] = useState(data.reports)
 
-  const pendingReportsCount = reports.filter(
-    (r) => r.status === "pending"
-  ).length
   const liveMatchesCount = matches.filter((m) => m.status === "live").length
   const activeTournamentsCount = tournaments.filter(
     (t) => t.status === "upcoming" || t.status === "ongoing"
@@ -107,13 +102,6 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
     { id: "teams", label: t.admin.navTeams, icon: Users },
     { id: "announcements", label: t.admin.navAnnouncements, icon: Megaphone },
     { id: "featured", label: t.admin.navFeatured, icon: Sparkles },
-    {
-      id: "reports",
-      label: t.admin.navReports,
-      icon: Flag,
-      badge: pendingReportsCount > 0 ? pendingReportsCount : undefined,
-      badgeVariant: "alert",
-    },
     { id: "media", label: t.admin.navMedia, icon: HardDrive },
     { id: "about", label: t.admin.navAbout, icon: Info },
     { id: "users", label: t.admin.navUsers, icon: UserCog },
@@ -179,13 +167,6 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
       accent: "bg-status-live-bg text-status-live-foreground border-status-live/30",
       target: "matches" as AdminSectionId,
     },
-    {
-      label: t.admin.statPendingReports,
-      value: pendingReportsCount,
-      icon: Flag,
-      accent: "bg-status-award-bg text-status-award-foreground border-status-award/30",
-      target: "reports" as AdminSectionId,
-    },
   ]
 
   return (
@@ -202,27 +183,35 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
           </h1>
         </div>
 
-        {/* Mobile Drawer Trigger */}
-        <div className="lg:hidden">
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2 bg-white">
-                <Menu className="size-4" />
-                {t.admin.mobileDrawerBtn}
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 bg-white p-4">
-              <SheetHeader className="px-1 pb-3 text-left">
-                <SheetTitle className="text-base font-extrabold">
-                  {t.admin.mobileDrawerTitle}
-                </SheetTitle>
-                <SheetDescription className="text-xs">
-                  {t.admin.mobileDrawerDesc}
-                </SheetDescription>
-              </SheetHeader>
-              {renderNavLinks(() => setMobileMenuOpen(false))}
-            </SheetContent>
-          </Sheet>
+        {/* Header Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="gap-1.5 bg-white">
+            <Link href="/">
+              <ExternalLink className="size-3.5" />
+              View Public Site
+            </Link>
+          </Button>
+          <div className="lg:hidden">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-white">
+                  <Menu className="size-4" />
+                  {t.admin.mobileDrawerBtn}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 bg-white p-4">
+                <SheetHeader className="px-1 pb-3 text-left">
+                  <SheetTitle className="text-base font-extrabold">
+                    {t.admin.mobileDrawerTitle}
+                  </SheetTitle>
+                  <SheetDescription className="text-xs">
+                    {t.admin.mobileDrawerDesc}
+                  </SheetDescription>
+                </SheetHeader>
+                {renderNavLinks(() => setMobileMenuOpen(false))}
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
 
@@ -243,7 +232,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
           )}
           {activeSection === "overview" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 {statCards.map((stat, idx) => {
                   const Icon = stat.icon
                   return (
@@ -280,14 +269,6 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
                   )
                 })}
               </div>
-
-              <ReportedPostsManager
-                reports={reports}
-                setReports={setReports}
-                onPostDeleted={(postId) =>
-                  setPosts((prev) => prev.filter((p) => p.id !== postId))
-                }
-              />
 
               <UsersRolesManager
                 profiles={profiles}
@@ -334,16 +315,6 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
             <FeaturedPostsManager posts={posts} setPosts={setPosts} />
           )}
 
-          {activeSection === "reports" && (
-            <ReportedPostsManager
-              reports={reports}
-              setReports={setReports}
-              onPostDeleted={(postId) =>
-                setPosts((prev) => prev.filter((p) => p.id !== postId))
-              }
-            />
-          )}
-
           {activeSection === "media" && <MediaCleanupManager />}
 
           {activeSection === "about" && (
@@ -369,7 +340,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardPayload }) {
           { id: "overview" as const, label: t.admin.navOverview, icon: LayoutDashboard },
           { id: "tournaments" as const, label: t.admin.navTournaments, icon: Trophy },
           { id: "matches" as const, label: t.admin.navMatches, icon: Swords },
-          { id: "reports" as const, label: t.admin.navReports, icon: Flag },
+          { id: "featured" as const, label: t.admin.navFeatured, icon: Sparkles },
           { id: "users" as const, label: t.admin.navUsers, icon: UserCog },
         ].map((tab) => {
           const Icon = tab.icon

@@ -3,7 +3,6 @@ import type {
   AnnouncementRow,
   MediaType,
   ProfileRow,
-  ReportStatus,
   SiteAboutRow,
 } from "@/types/database"
 
@@ -20,19 +19,6 @@ export interface AdminPostItem {
   createdAt: string
 }
 
-export interface AdminReportedPostItem {
-  id: string
-  postId: string
-  reportedBy: string
-  reporterName: string
-  reason: string
-  status: ReportStatus
-  createdAt: string
-  postContent: string | null
-  postMediaUrl: string | null
-  postAuthorName: string | null
-}
-
 export interface AdminMediaObjectItem {
   key: string
   size: number
@@ -47,7 +33,6 @@ export interface AdminDashboardPayload {
     totalUsers: number
     activeTournaments: number
     liveMatches: number
-    pendingReports: number
   }
   profiles: ProfileRow[]
   tournaments: TournamentCardRecord[]
@@ -56,7 +41,6 @@ export interface AdminDashboardPayload {
   matches: MatchRecord[]
   announcements: AnnouncementRow[]
   posts: AdminPostItem[]
-  reports: AdminReportedPostItem[]
   siteAbout: SiteAboutRow | null
   loadError?: string | null
 }

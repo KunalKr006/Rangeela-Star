@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server"
 import type {
   AdminDashboardPayload,
   AdminPostItem,
-  AdminReportedPostItem,
 } from "@/lib/admin-types"
 import type {
   MatchRecord,
@@ -32,7 +31,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
     .maybeSingle()
 
   if (currentProfile?.role !== "admin") {
-    redirect("/profile?error=admin_required")
+    redirect("/login?error=admin_only")
   }
 
   const [
@@ -42,7 +41,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
     matchesRes,
     announcementsRes,
     postsRes,
-    reportsRes,
     siteAboutRes,
   ] = await Promise.all([
     supabase
@@ -71,11 +69,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(50),
-    supabase
-      .from("reported_posts")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(50),
     supabase.from("site_about").select("*").limit(1).maybeSingle(),
   ])
 
@@ -85,7 +78,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
   const matchRows = matchesRes.data ?? []
   const announcementRows = announcementsRes.data ?? []
   const postRows = postsRes.data ?? []
-  const reportRows = reportsRes.data ?? []
 
   const profileMap = new Map(profiles.map((p) => [p.id, p]))
   const teamMap = new Map(teamRows.map((t) => [t.id, t]))
@@ -169,24 +161,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
     }
   })
 
-  const postMap = new Map(posts.map((p) => [p.id, p]))
-  const reports: AdminReportedPostItem[] = reportRows.map((r) => {
-    const reporter = profileMap.get(r.reported_by)
-    const flaggedPost = postMap.get(r.post_id)
-    return {
-      id: r.id,
-      postId: r.post_id,
-      reportedBy: r.reported_by,
-      reporterName: reporter?.full_name || reporter?.username || r.reported_by,
-      reason: r.reason,
-      status: r.status,
-      createdAt: r.created_at,
-      postContent: flaggedPost?.content ?? null,
-      postMediaUrl: flaggedPost?.mediaUrl ?? null,
-      postAuthorName: flaggedPost?.authorName ?? null,
-    }
-  })
-
   const queryErrors = [
     profilesRes.error?.message,
     tournamentsRes.error?.message,
@@ -194,7 +168,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
     matchesRes.error?.message,
     announcementsRes.error?.message,
     postsRes.error?.message,
-    reportsRes.error?.message,
     siteAboutRes.error?.message,
   ].filter((msg): msg is string => Boolean(msg))
 
@@ -206,7 +179,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
         (t) => t.status === "upcoming" || t.status === "ongoing"
       ).length,
       liveMatches: matches.filter((m) => m.status === "live").length,
-      pendingReports: reports.filter((r) => r.status === "pending").length,
     },
     profiles,
     tournaments,
@@ -215,7 +187,6 @@ export async function getAdminDashboardData(): Promise<AdminDashboardPayload> {
     matches,
     announcements: announcementRows,
     posts,
-    reports,
     siteAbout: siteAboutRes.data ?? null,
     loadError: queryErrors.length > 0 ? queryErrors[0] : null,
   }

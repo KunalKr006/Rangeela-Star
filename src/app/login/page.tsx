@@ -4,8 +4,9 @@ import { LoginScreenContent } from "@/components/auth/login-screen-content"
 import { PageHeaderSkeleton } from "@/components/shared/loading-skeletons"
 
 export const metadata: Metadata = {
-  title: "Sign In",
-  description: "Sign in to your Rangeela Star sports community account.",
+  title: "Admin Sign In",
+  description: "Authorized admin sign-in portal for Rangeela Star.",
+  robots: { index: false, follow: false },
 }
 
 export default function LoginPage() {

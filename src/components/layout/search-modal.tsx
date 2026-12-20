@@ -17,6 +17,7 @@ import { NAV_ITEMS } from "@/lib/navigation"
 import { SAMPLE_TOURNAMENTS, type TournamentStatus } from "@/lib/sample-data"
 import { NavIcon } from "@/components/layout/nav-icon"
 import { useLanguage } from "@/components/i18n/language-provider"
+import { useAuth } from "@/components/auth/auth-provider"
 
 interface SearchModalProps {
   open: boolean
@@ -39,6 +40,13 @@ function getStatusBadgeVariant(status: TournamentStatus) {
 export function SearchModal({ open, onOpenChange }: SearchModalProps) {
   const router = useRouter()
   const { t } = useLanguage()
+  const { user, profile } = useAuth()
+  const isAdmin = Boolean(user && profile?.role === "admin")
+  const visibleNavItems = useMemo(
+    () =>
+      isAdmin ? NAV_ITEMS : NAV_ITEMS.filter((item) => item.href !== "/profile"),
+    [isAdmin]
+  )
   const [query, setQuery] = useState("")
 
   const getStatusLabel = (status: TournamentStatus) => {
@@ -96,14 +104,14 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
 
   const matchingPages = useMemo(() => {
     if (!normalizedQuery) {
-      return NAV_ITEMS
+      return visibleNavItems
     }
-    return NAV_ITEMS.filter((item) =>
+    return visibleNavItems.filter((item) =>
       `${item.label} ${item.description}`
         .toLowerCase()
         .includes(normalizedQuery)
     )
-  }, [normalizedQuery])
+  }, [normalizedQuery, visibleNavItems])
 
   const handleNavigate = (href: string) => {
     handleDialogOpenChange(false)
