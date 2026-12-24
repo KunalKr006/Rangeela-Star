@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import {
+  AlertCircle,
   CheckCircle2,
   Film,
   Image as ImageIcon,
@@ -23,6 +24,7 @@ import {
   ALLOWED_VIDEO_MIME_TYPES,
   DEFAULT_MAX_IMAGE_BYTES,
   DEFAULT_MAX_VIDEO_BYTES,
+  SERVER_UPLOAD_MAX_BYTES,
   formatBytes,
   inferMediaKindFromUrl,
   validateFileForUpload,
@@ -72,6 +74,92 @@ function getAcceptAttribute(accept: "image" | "video" | "all"): string {
       return ALLOWED_VIDEO_MIME_TYPES.join(",")
     default:
       return ALLOWED_MEDIA_MIME_TYPES.join(",")
+  }
+}
+
+function uploadViaServerWithProgress(
+  file: File,
+  folder: UploadFolder,
+  onProgress: (percent: number) => void,
+  registerXhr: (xhr: XMLHttpRequest | null) => void
+): Promise<Omit<PresignResponse, "uploadUrl">> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    registerXhr(xhr)
+
+    xhr.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        const ratio = event.loaded / event.total
+        const scaledPercent = Math.min(95, Math.max(10, Math.round(10 + ratio * 85)))
+        onProgress(scaledPercent)
+      }
+    })
+
+    xhr.addEventListener("load", () => {
+      registerXhr(null)
+      let parsed: Partial<PresignResponse> = {}
+      try {
+        parsed = JSON.parse(xhr.responseText || "{}") as Partial<PresignResponse>
+      } catch {
+        // Non-JSON server response
+      }
+
+      if (
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        parsed.publicUrl &&
+        parsed.key &&
+        parsed.contentType &&
+        parsed.mediaType
+      ) {
+        onProgress(100)
+        resolve({
+          publicUrl: parsed.publicUrl,
+          key: parsed.key,
+          contentType: parsed.contentType,
+          mediaType: parsed.mediaType,
+        })
+      } else {
+        reject(
+          new Error(
+            parsed.error || `Upload failed with status ${xhr.status}.`
+          )
+        )
+      }
+    })
+
+    xhr.addEventListener("error", () => {
+      registerXhr(null)
+      reject(new Error("Network error while uploading media."))
+    })
+
+    xhr.addEventListener("abort", () => {
+      registerXhr(null)
+      reject(new Error("Upload cancelled."))
+    })
+
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("folder", folder)
+
+    xhr.open("POST", "/api/upload")
+    xhr.send(formData)
+  })
+}
+
+async function syncR2CorsForCurrentOrigin(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/admin/media/cors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        origin:
+          typeof window !== "undefined" ? window.location.origin : undefined,
+      }),
+    })
+    return response.ok
+  } catch {
+    return false
   }
 }
 
@@ -237,41 +325,92 @@ export function MediaUploader({
     setProgress(5)
 
     try {
-      const presignResponse = await fetch("/api/upload/presign", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: validation.contentType,
-          folder,
-          fileSize: file.size,
-        }),
-      })
-
-      const payload = (await presignResponse.json()) as PresignResponse
-
-      if (!presignResponse.ok || !payload.uploadUrl || !payload.publicUrl) {
-        throw new Error(
-          payload.error || `Failed to prepare upload (${presignResponse.status}).`
-        )
+      let uploaded: {
+        publicUrl: string
+        key: string
+        mediaType: MediaKind
+        contentType: AllowedMediaMimeType
       }
 
-      setProgress(10)
+      if (file.size <= SERVER_UPLOAD_MAX_BYTES) {
+        uploaded = await uploadViaServerWithProgress(
+          file,
+          folder,
+          setProgress,
+          (xhr) => {
+            activeXhrRef.current = xhr
+          }
+        )
+      } else {
+        const presignResponse = await fetch("/api/upload/presign", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: validation.contentType,
+            folder,
+            fileSize: file.size,
+          }),
+        })
 
-      await uploadFileWithProgress(
-        payload.uploadUrl,
-        file,
-        payload.contentType,
-        setProgress,
-        (xhr) => {
-          activeXhrRef.current = xhr
+        const payload = (await presignResponse.json()) as PresignResponse
+
+        if (!presignResponse.ok || !payload.uploadUrl || !payload.publicUrl) {
+          throw new Error(
+            payload.error || `Failed to prepare upload (${presignResponse.status}).`
+          )
         }
-      )
+
+        setProgress(10)
+
+        try {
+          await uploadFileWithProgress(
+            payload.uploadUrl,
+            file,
+            payload.contentType,
+            setProgress,
+            (xhr) => {
+              activeXhrRef.current = xhr
+            }
+          )
+        } catch (directError) {
+          const errMsg =
+            directError instanceof Error ? directError.message : ""
+          const isCorsNetworkFailure = errMsg.includes("Check CORS")
+
+          if (!isCorsNetworkFailure) {
+            throw directError
+          }
+
+          const synced = await syncR2CorsForCurrentOrigin()
+          if (!synced) {
+            throw directError
+          }
+
+          setProgress(10)
+          await uploadFileWithProgress(
+            payload.uploadUrl,
+            file,
+            payload.contentType,
+            setProgress,
+            (xhr) => {
+              activeXhrRef.current = xhr
+            }
+          )
+        }
+
+        uploaded = {
+          publicUrl: payload.publicUrl,
+          key: payload.key,
+          mediaType: payload.mediaType,
+          contentType: payload.contentType,
+        }
+      }
 
       setIsUploading(false)
-      setLocalPreview({ url: payload.publicUrl, kind: payload.mediaType })
+      setLocalPreview({ url: uploaded.publicUrl, kind: uploaded.mediaType })
       revokeLocalPreview()
 
       toast.success("Media uploaded successfully", {
@@ -279,10 +418,10 @@ export function MediaUploader({
       })
 
       onUploadComplete?.({
-        publicUrl: payload.publicUrl,
-        key: payload.key,
-        mediaType: payload.mediaType,
-        contentType: payload.contentType,
+        publicUrl: uploaded.publicUrl,
+        key: uploaded.key,
+        mediaType: uploaded.mediaType,
+        contentType: uploaded.contentType,
         filename: file.name,
         size: file.size,
       })
@@ -403,6 +542,11 @@ export function MediaUploader({
                 <Badge variant="highlight" className="gap-1 shadow-xs">
                   <Loader2 className="size-3 animate-spin" />
                   {t.common.uploading} {progress}%
+                </Badge>
+              ) : errorMessage ? (
+                <Badge variant="live" className="gap-1 shadow-xs">
+                  <AlertCircle className="size-3" />
+                  Failed
                 </Badge>
               ) : (
                 <Badge variant="open" className="gap-1 shadow-xs">

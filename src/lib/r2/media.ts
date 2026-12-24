@@ -28,6 +28,7 @@ export type AllowedVideoMimeType = (typeof ALLOWED_VIDEO_MIME_TYPES)[number]
 export type AllowedMediaMimeType = (typeof ALLOWED_MEDIA_MIME_TYPES)[number]
 export type MediaKind = "image" | "video"
 
+export const SERVER_UPLOAD_MAX_BYTES = 4 * 1024 * 1024 // 4 MB (Vercel body limit safe)
 export const DEFAULT_MAX_IMAGE_BYTES = 10 * 1024 * 1024 // 10 MB
 export const DEFAULT_MAX_VIDEO_BYTES = 100 * 1024 * 1024 // 100 MB
 
